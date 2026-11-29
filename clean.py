@@ -1,3 +1,11 @@
+'''
+1. 'Fill' is most ambiguous because mean imputation can skew the distribution. On real data, I would want to know why values are missing (e.g., logging error vs. zero-value order) and whether grouping by category or region gives a better estimate
+
+2. Yes. Each comment explains the business reason behind the action, such as dropping missing IDs/dates since untraceable orders cannot be analyzed, and removing 9,999 quantities because they are placeholder errors
+
+3. Beyond formatting errors, the dataset had 9,999 placeholder values in quantity_sold inflating the mean, alongside negative revenues representing legitimate customer returns that had to be kept
+'''
+
 import pandas as pd 
 
 print('--- Exercise 1 ---')
@@ -12,7 +20,7 @@ print(df.isnull().sum())
 
 print('--- Exercise 2 ---')
 
-df.columns = df.columns.str.lower().str.replace(' ', ' _ ')
+df.columns = df.columns.str.lower().str.replace(' ', '_')
 print(list(df.columns))
 
 
@@ -32,7 +40,7 @@ print('--- Exercise 4 ---')
 df['order_date'] = pd.to_datetime(df['order_date'], errors='coerce')
 print(df['order_date'].isna().sum())
 
-df['unit_price'] = df['unit_price'].str.replace('$', ' ' , regex = False), str.replace(' , ', ' ', regex = False).astype(float)
+df['unit_price'] = df['unit_price'].str.replace('$', '' , regex = False).str.replace(',' , '', regex = False).astype(float)
 df['quantity_sold'] = df['quantity_sold'].astype(int)
 df['revenue'] = (df['unit_price'] * df['quantity_sold']).round(2)
 print(df.dtypes)
@@ -59,7 +67,7 @@ print('--- Exercise 7 ---')
 df.to_csv('data/clean_sales.csv', index = False)
 
 df_check = pd.read_csv('data/clean_sales.csv')
-df.check.info()
+df_check.info()
 
 df_clean = pd.read_csv('data/clean_sales.csv', parse_dates = ['order_date'])
 df_clean.info()
