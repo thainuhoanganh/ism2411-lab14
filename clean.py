@@ -36,3 +36,30 @@ df['unit_price'] = df['unit_price'].str.replace('$', ' ' , regex = False), str.r
 df['quantity_sold'] = df['quantity_sold'].astype(int)
 df['revenue'] = (df['unit_price'] * df['quantity_sold']).round(2)
 print(df.dtypes)
+
+
+print('--- Exercise 5 ---')
+
+print(df.duplicated().sum())
+df = df.drop_duplicates()
+print(df.shape)
+
+
+print('--- Exercise 6 ---')
+
+print(df.describe())
+# 1. Absurdly high max in quantity_sold (9,999) and revenue: This is a placeholder entry error rather than a real bulk order, pulling the mean far above the median.
+# 2. Negative minimum in revenue: These represent legitimate customer returns/refunds where money went back to customers, so they are kept.
+
+# Drop rows with quantity_sold == 9999 because they are placeholder errors, not real customer orders.
+df = df[df["quantity_sold"] != 9999]
+
+
+print('--- Exercise 7 ---')
+df.to_csv('data/clean_sales.csv', index = False)
+
+df_check = pd.read_csv('data/clean_sales.csv')
+df.check.info()
+
+df_clean = pd.read_csv('data/clean_sales.csv', parse_dates = ['order_date'])
+df_clean.info()
