@@ -1,6 +1,7 @@
 import pandas as pd 
 
 print('--- Exercise 1 ---')
+
 df = pd.read_csv('data/messy_sales.csv')
 df.info()
 print(df.isnull().sum())
@@ -10,5 +11,28 @@ print(df.isnull().sum())
 # and 'Quantity Sold' has 1.96% missing (94/4,800 rows)
 
 print('--- Exercise 2 ---')
+
 df.columns = df.columns.str.lower().str.replace(' ', ' _ ')
 print(list(df.columns))
+
+
+print('--- Exercise 3 ---')
+
+print(df.shape)
+#Drop rows with missing essential identifiers (order_id, order_date') because orders without an ID or date cannot be tracked or analyzed over time
+df= df.dropna(subset=['order_id', 'order_date'])
+# Fill numeric columns with few missing values using the column mean to preserve valid sales records without distorting the overall average
+df['quantity_sold']= df['quantity_sold'].fillna(df['quantity_sold'].mean())
+print(df.shape)
+print(df[['order_id', 'order_date', 'quantity_sold',]].isnull().sum())
+
+
+print('--- Exercise 4 ---')
+
+df['order_date'] = pd.to_datetime(df['order_date'], errors='coerce')
+print(df['order_date'].isna().sum())
+
+df['unit_price'] = df['unit_price'].str.replace('$', ' ' , regex = False), str.replace(' , ', ' ', regex = False).astype(float)
+df['quantity_sold'] = df['quantity_sold'].astype(int)
+df['revenue'] = (df['unit_price'] * df['quantity_sold']).round(2)
+print(df.dtypes)
